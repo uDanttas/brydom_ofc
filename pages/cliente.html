@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Golden Bank - Painel do Cliente</title>
+<link rel="stylesheet" href="../css/cliente.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header>
+  <h1>The Golden Bank - Painel do Cliente</h1>
+</header>
+
+<main>
+  <!-- Saldo e lucro diário -->
+  <section class="overview">
+    <div class="card">
+      <h2>Saldo Total</h2>
+      <p id="saldo-total">R$ 0,00</p>
+    </div>
+    <div class="card">
+      <h2>Lucro Hoje</h2>
+      <p id="lucro-hoje">R$ 0,00</p>
+    </div>
+  </section>
+
+  <!-- Lista de Bots -->
+  <section class="bots">
+    <h2>Seus Bots Bhacanna</h2>
+    <div class="bot-cards" id="lista-bots"></div>
+  </section>
+
+  <!-- Gráficos de Performance -->
+  <section class="dashboard">
+    <h2>Performance dos Bots</h2>
+    <canvas id="grafico-lucro-acumulado" height="150"></canvas>
+    <canvas id="grafico-meta-lucro" height="150" style="margin-top:20px;"></canvas>
+  </section>
+</main>
+
+<script src="../js/cliente.js"></script>
+</body>
+</html>

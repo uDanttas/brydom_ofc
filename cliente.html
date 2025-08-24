@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Cliente - The Golden Bank</title>
+<link rel="stylesheet" href="css/clientes.css">
+<style>
+  .bot-card { background: rgba(0,0,0,0.7); border: 2px solid #FFD700; border-radius: 10px; padding: 15px; margin-bottom: 10px; }
+  .status.ativo { color: #32CD32; font-weight: bold; }
+  .status.inativo { color: #FF4500; font-weight: bold; }
+  .btn-toggle { padding: 5px 10px; border-radius: 5px; border: none; background: #FFD700; cursor: pointer; font-weight: bold; }
+  .robo-container { text-align: center; margin: 20px 0; }
+  .robo-container img { width: 150px; animation: balanco 1s infinite; }
+  @keyframes balanco { 0%{transform:rotate(-5deg);} 50%{transform:rotate(5deg);} 100%{transform:rotate(-5deg);} }
+  .info-extra { background: rgba(0,0,0,0.6); border: 2px solid #FFD700; border-radius: 10px; padding: 10px; margin-bottom: 15px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Golden Bank</h1>
+  <nav>
+    <button id="btn-deposito">Depósito</button>
+    <button id="btn-saque">Saque</button>
+    <button id="btn-comprar-bot">Comprar Bot</button>
+  </nav>
+</header>
+
+<main>
+  <section class="info-extra">
+    <p>Quantidade de Bots: <span id="qtdBots">0</span></p>
+    <p>Lucro Extra do Mestre: R$ <span id="lucroMestre">0.00</span></p>
+  </section>
+
+  <div class="robo-container">
+    <img src="robo.gif" alt="Robô trabalhando" id="roboGif">
+  </div>
+
+  <section id="saldo-section">
+    <h2>Saldo: <span id="saldo">R$ 0,00</span></h2>
+    <h2>Lucro Total: <span id="lucro">R$ 0,00</span></h2>
+  </section>
+
+  <section id="bots-section">
+    <h2>Bots Ativos</h2>
+    <div id="bots-container"></div>
+  </section>
+</main>
+
+<script src="js/bot.js"></script>
+<script>
+const bots = ['btcBot','ethBot','solBot','roletaBot'];
+const nomes = {btcBot:'BTC Bot', ethBot:'ETH Bot', solBot:'SOL Bot', roletaBot:'Roleta Bot'};
+
+const qtdBots = document.getElementById('qtdBots');
+const lucroMestre = document.getElementById('lucroMestre');
+
+function atualizarSaldoELucro(){
+  let saldo = parseFloat(localStorage.getItem('saldo')||0);
+  let lucroTotal = 0;
+  bots.forEach(botId=>{
+    lucroTotal += parseFloat(localStorage.getItem(botId+'_lucro')||0);
+  });
+  document.getElementById('saldo').textContent=`R$ ${saldo.toFixed(2)}`;
+  document.getElementById('lucro').textContent=`R$ ${lucroTotal.toFixed(2)}`;
+
+  // Atualizar quantidade de bots
+  qtdBots.innerText = bots.length;
+
+  // Lucro extra do mestre = 10% do lucro total
+  lucroMestre.innerText = (lucroTotal*0.1).toFixed(2);
+}
+
+function animarRobo(){
+  const robo = document.getElementById('roboGif');
+  robo.style.transform='rotate(-5deg)';
+  setTimeout(()=>robo.style.transform='rotate(5deg)',500);
+  setTimeout(()=>robo.style.transform='rotate(0deg)',1000);
+}
+
+function adicionarBot(botId,nome){
+  const container = document.getElementById('bots-container');
+  if(document.getElementById(botId)) return;
+
+  let ativo = localStorage.getItem(`${botId}_ativo`)==='true';
+  if(localStorage.getItem(`${botId}_lucro`)===null) localStorage.setItem(`${botId}_lucro`,0);
+
+  const div = document.createElement('div');
+  div.classList.add('bot-card'); div.id = botId;
+  div.innerHTML=`
+    <h3>${nome}</h3>
+    <p>Status: <span class="status ${ativo?'ativo':'inativo'}">${ativo?'Ativo':'Inativo'}</span></p>
+    <p>Lucro: R$ <span class="bot-lucro">${parseFloat(localStorage.getItem(botId+'_lucro')||0).toFixed(2)}</span></p>
+    <button class="btn-toggle">${ativo?'Desativar':'Ativar'}</button>
+  `;
+  container.appendChild(div);
+
+  const botLucroSpan = div.querySelector('.bot-lucro');
+  const statusSpan = div.querySelector('.status');
+  const btnToggle = div.querySelector('.btn-toggle');
+
+  function iniciarBot(){
+    if(!ativo) return;
+    let lucro = parseFloat(localStorage.getItem(botId+'_lucro')||0);
+    lucro += Math.random()*20;
+    localStorage.setItem(botId+'_lucro',lucro.toFixed(2));
+    botLucroSpan.textContent = lucro.toFixed(2);
+    animarRobo();
+    atualizarSaldoELucro();
+    setTimeout(iniciarBot,1000);
+  }
+
+  if(ativo) iniciarBot();
+
+  btnToggle.onclick = ()=>{
+    ativo = !ativo;
+    localStorage.setItem(`${botId}_ativo`,ativo);
+    statusSpan.textContent = ativo?'Ativo':'Inativo';
+    statusSpan.className = `status ${ativo?'ativo':'inativo'}`;
+    btnToggle.textContent = ativo?'Desativar':'Ativar';
+    if(ativo) iniciarBot();
+  };
+}
+
+function carregarBots(){
+  const container = document.getElementById('bots-container');
+  container.innerHTML='';
+  bots.forEach(botId=>adicionarBot(botId,nomes[botId]));
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  if(!localStorage.getItem('saldo')) localStorage.setItem('saldo','0');
+
+  atualizarSaldoELucro();
+  carregarBots();
+
+  document.getElementById('btn-deposito').onclick=()=>window.location.href='confirmacao.html?tipo=deposito';
+  document.getElementById('btn-saque').onclick=()=>window.location.href='confirmacao.html?tipo=saque';
+  document.getElementById('btn-comprar-bot').onclick=()=>window.location.href='confirmacao.html?tipo=bot';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Mestre - Brydom Bank</title>
+<link rel="stylesheet" href="css/clientes.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header>
+<h1>Painel do Mestre</h1>
+<nav>
+<button id="btn-refresh">Atualizar</button>
+</nav>
+</header>
+
+<div class="dashboard">
+<div class="card">
+<h2>Lucro Total do Sistema</h2>
+<p id="lucroTotalSistema">R$0,00</p>
+</div>
+<div class="card">
+<h2>Lucro Extra Recebido dos Clientes</h2>
+<p id="lucroExtraSistema">R$0,00</p>
+</div>
+<div class="card">
+<h2>Bots Ativos</h2>
+<ul id="botsAtivos"></ul>
+</div>
+<div class="card">
+<h2>Clientes Online</h2>
+<p id="clientesOnline">0</p>
+</div>
+</div>
+
+<div class="dashboard">
+<div class="card" style="width:95%;">
+<h2>Gráfico de Lucro Total</h2>
+<canvas id="graficoLucro"></canvas>
+</div>
+</div>
+
+<script src="js/painelMestre.js"></script>
+</body>
+</html>

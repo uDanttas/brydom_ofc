@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>BryDom Bank - Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-black text-gold">
+  <div class="container">
+    <h1 class="title">BryDom Bank</h1>
+    <h2 class="subtitle">Login</h2>
+
+    <form id="loginForm" class="form">
+      <label for="cpf">CPF ou Passaporte</label>
+      <input type="text" id="cpf" placeholder="Digite seu CPF ou Passaporte" required>
+
+      <label for="senha">Senha (Animal)</label>
+      <input type="password" id="senha" placeholder="Digite sua senha animal" required>
+
+      <button type="submit" class="btn">Entrar</button>
+    </form>
+
+    <p class="link">
+      Não tem conta? <a href="cadastro.html">Cadastre-se aqui</a>
+    </p>
+  </div>
+
+<script>
+  document.getElementById("loginForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const cpf = document.getElementById("cpf").value.trim();
+    const senha = document.getElementById("senha").value.trim();
+
+    // Login do Mestre
+    if (cpf === "394.675.918-12" && senha === "Macaco Sagui") {
+      window.location.href = "painel-mestre.html";
+      return;
+    }
+
+    // Login de Cliente (qualquer outro CPF/Senha)
+    window.location.href = "painel-cliente.html";
+  });
+</script>
+</body>
+</html>

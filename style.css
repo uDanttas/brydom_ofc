@@ -1,0 +1,100 @@
+/* ==========================
+   Estilo Geral - Brydom Bank
+========================== */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Arial', sans-serif;
+  background-color: #000; /* Fundo preto */
+  color: #FFD700; /* Dourado */
+}
+
+header {
+  background-color: #111;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(255, 215, 0, 0.3);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 2em;
+  color: #FFD700;
+}
+
+/* ==========================
+   Main e seções
+========================== */
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px;
+}
+
+section {
+  background-color: #111;
+  border: 2px solid #FFD700;
+  border-radius: 15px;
+  padding: 20px;
+  margin: 15px 0;
+  width: 90%;
+  max-width: 600px;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.2);
+}
+
+/* ==========================
+   Status e Botões
+========================== */
+#status h2 {
+  margin-top: 0;
+  font-size: 1.5em;
+  color: #FFA500;
+}
+
+#status p {
+  font-size: 1.2em;
+  margin: 10px 0;
+}
+
+button {
+  background-color: #FFD700;
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  margin: 5px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background-color: #FFA500;
+  transform: scale(1.05);
+}
+
+/* ==========================
+   Gráfico
+========================== */
+#grafico h2 {
+  color: #FFA500;
+}
+
+canvas {
+  background-color: #000;
+  border: 1px solid #FFD700;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+/* ==========================
+   Footer
+========================== */
+footer {
+  text-align: center;
+  padding: 15px;
+  font-size: 0.9em;
+  color: #FFD700;
+  border-top: 1px solid #FFD700;
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirmação - The Golden Bank</title>
+<link rel="stylesheet" href="css/clientes.css">
+<style>
+main{display:flex;align-items:center;justify-content:center;height:80vh;}
+.form-container{background:#1c1c1c;border:2px solid #f0c851;padding:30px;border-radius:12px;width:300px;text-align:center;}
+input,select{width:90%;padding:8px;margin:10px 0;border-radius:8px;border:1px solid #f0c851;background:#0b0b0b;color:#f0c851;}
+button{background:#0b0b0b;color:#f0c851;border:2px solid #f0c851;padding:8px 15px;border-radius:8px;cursor:pointer;transition:all 0.3s ease;}
+button:hover{background:#f0c851;color:#0b0b0b;transform:scale(1.05);}
+</style>
+</head>
+<body>
+<header><h1>The Golden Bank</h1></header>
+<main>
+<div class="form-container" id="form-container"></div>
+</main>
+<script>
+const params=new URLSearchParams(window.location.search);
+const tipo=params.get('tipo');
+const container=document.getElementById('form-container');
+const botsNomes={btcBot:'BTC Bot',ethBot:'ETH Bot',solBot:'SOL Bot',roletaBot:'Roleta Bot'};
+
+if(!tipo) container.innerHTML='<p>Tipo não especificado!</p>';
+else if(tipo==='deposito'){
+  container.innerHTML=`<h2>Depósito</h2><input type="number" id="valor-deposito" placeholder="Digite o valor (R$)"><button id="btn-depositar">Depositar</button>`;
+  document.getElementById('btn-depositar').onclick=()=>{
+    const valor=parseFloat(document.getElementById('valor-deposito').value);
+    if(isNaN(valor)||valor<=0)return alert('Digite um valor válido');
+    let saldo=parseFloat(localStorage.getItem('saldo')||0);
+    saldo+=valor; localStorage.setItem('saldo',saldo);
+    alert(`Depósito de R$ ${valor.toFixed(2)} realizado!`);
+    window.location.href='cliente.html';
+  };
+}else if(tipo==='saque'){
+  container.innerHTML=`<h2>Saque</h2><input type="number" id="valor-saque" placeholder="Digite o valor (R$)"><button id="btn-sacar">Sacar</button>`;
+  document.getElementById('btn-sacar').onclick=()=>{
+    const valor=parseFloat(document.getElementById('valor-saque').value);
+    let saldo=parseFloat(localStorage.getItem('saldo')||0);
+    if(isNaN(valor)||valor<=0||valor>saldo)return alert('Valor inválido ou saldo insuficiente');
+    saldo-=valor; localStorage.setItem('saldo',saldo);
+    alert(`Saque de R$ ${valor.toFixed(2)} realizado!`);
+    window.location.href='cliente.html';
+  };
+}else if(tipo==='bot'){
+  container.innerHTML=`<h2>Comprar Bot</h2><select id="select-bot">${Object.keys(botsNomes).map(b=>`<option value="${b}">${botsNomes[b]}</option>`).join('')}</select><button id="btn-comprar">Comprar</button>`;
+  document.getElementById('btn-comprar').onclick=()=>{
+    const botId=document.getElementById('select-bot').value;
+    if(localStorage.getItem(`${botId}_ativo`)==='true') return alert('Bot já comprado!');
+    localStorage.setItem(`${botId}_ativo`,'true');
+    localStorage.setItem(`${botId}_lucro`,0);
+    alert(`${botsNomes[botId]} comprado!`);
+    window.location.href='cliente.html';
+  };
+}
+</script>
+</body>
+</html>

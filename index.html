@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brydom Bank - Dashboard Responsivo</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #000 url('circuito.png') no-repeat center center fixed;
+    background-size: cover;
+    color: #FFD700;
+    margin: 0;
+    padding: 0;
+  }
+  .container { padding: 20px; max-width: 1200px; margin: auto; }
+  h1, h2 { text-align: center; margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card {
+    background: rgba(0,0,0,0.8);
+    border: 2px solid #FFD700;
+    border-radius: 15px;
+    padding: 20px;
+  }
+  .saldo, .meta { text-align: center; margin-bottom: 15px; font-size: 18px; }
+  .progress-bar { width: 100%; height: 25px; background: rgba(255,215,0,0.2); border-radius: 12px; overflow: hidden; margin-top: 5px; }
+  .progress { height: 100%; background: #FFD700; text-align: center; color: #000; font-weight: bold; width: 0%; }
+  .bot { background: rgba(0,0,0,0.7); border: 2px solid #FFD700; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  button { padding: 8px 15px; margin: 5px 5px 0 0; background: #FFD700; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+  button.stop { background: #FF4500; }
+  .lucro { font-weight: bold; margin-top: 5px; }
+  .historico { max-height: 200px; overflow-y: auto; }
+  .historico-item { margin: 3px 0; }
+  input { padding: 5px; margin-right: 5px; border-radius: 5px; border: 1px solid #FFD700; background: #000; color: #FFD700; width: 80px; }
+  canvas { background: rgba(0,0,0,0.7); border: 2px solid #FFD700; border-radius: 10px; display: block; margin: 10px auto; }
+
+  /* GIF do robô */
+  .robo-container { text-align: center; margin: 20px 0; }
+  .robo-container img { width: 150px; transition: transform 0.3s; }
+
+  /* === Responsivo === */
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    input { width: 100%; margin-bottom: 5px; }
+    button { width: 100%; margin-bottom: 5px; }
+    canvas { width: 100% !important; height: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Brydom Bank - Dashboard Responsivo</h1>
+
+  <div class="grid">
+    <div class="card saldo">
+      <h2>Saldo Total</h2>
+      <div>R$ <span id="saldoGeral">0.00</span></div>
+    </div>
+
+    <div class="card meta">
+      <h2>Meta Diária</h2>
+      R$ <span id="metaDiaria">500</span>
+      <button id="aumentarMeta">+50</button>
+      <div class="progress-bar"><div class="progress" id="progressMeta">0%</div></div>
+    </div>
+  </div>
+
+  <!-- GIF do robô -->
+  <div class="robo-container">
+    <img id="roboGif" src="assets/robo.gif" alt="Robô trabalhando">
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Bots Automáticos</h2>
+      <div id="botsContainer"></div>
+    </div>
+
+    <div class="card">
+      <h2>Gráfico de Lucro</h2>
+      <canvas id="lucroChart" width="400" height="300"></canvas>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Adicionar Depósito/Saque</h2>
+      <input type="number" id="valorDeposito" placeholder="Depósito">
+      <button id="addDeposito">Adicionar</button>
+      <br>
+      <input type="number" id="valorSaque" placeholder="Saque">
+      <button id="addSaque">Sacar</button>
+    </div>
+
+    <div class="card historico">
+      <h2>Histórico</h2>
+      <div id="historicoContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let brydomData = JSON.parse(localStorage.getItem('brydomData')) || {
+  saldo: 1000,
+  metaDiaria: 500,
+  bots: [
+    {id:1,nome:"Bhacanna BTC",ativo:false,lucro:0},
+    {id:2,nome:"Bhacanna ETH",ativo:false,lucro:0},
+    {id:3,nome:"Bhacanna SOL",ativo:false,lucro:0}
+  ],
+  historico:[]
+};
+
+const saldoGeral=document.getElementById('saldoGeral');
+const metaDiaria=document.getElementById('metaDiaria');
+const progressMeta=document.getElementById('progressMeta');
+const botsContainer=document.getElementById('botsContainer');
+const historicoContainer=document.getElementById('historicoContainer');
+const roboGif=document.getElementById('roboGif');
+
+function salvarLocalStorage(){localStorage.setItem('brydomData',JSON.stringify(brydomData));}
+
+function animarRobo(){
+  roboGif.style.transform = 'rotate(20deg)';
+  setTimeout(()=>{roboGif.style.transform = 'rotate(-20deg)';},200);
+  setTimeout(()=>{roboGif.style.transform = 'rotate(0deg)';},400);
+}
+
+function atualizarSaldo(){
+  let totalLucro=brydomData.bots.reduce((s,b)=>s+b.lucro,0);
+  saldoGeral.innerText=(brydomData.saldo+totalLucro).toFixed(2);
+  let percentual=Math.min(100,(totalLucro/brydomData.metaDiaria*100));
+  progressMeta.style.width=percentual+'%';
+  progressMeta.innerText=percentual.toFixed(0)+'%';
+}
+
+function renderBots(){
+  botsContainer.innerHTML='';
+  brydomData.bots.forEach(bot=>{
+    const botDiv=document.createElement('div');
+    botDiv.classList.add('bot');
+    botDiv.innerHTML=`
+      <h3>${bot.nome}</h3>
+      <button class="start">${bot.ativo?'Ativo':'Ativar'}</button>
+      <button class="stop">Parar</button>
+      <div class="lucro">Lucro: R$ <span id="lucro-${bot.id}">${bot.lucro.toFixed(2)}</span></div>
+    `;
+    botDiv.querySelector('.start').addEventListener('click',()=>{
+      if(!bot.ativo){bot.ativo=true;startBot(bot);renderBots();}
+    });
+    botDiv.querySelector('.stop').addEventListener('click',()=>{bot.ativo=false;renderBots();});
+    botsContainer.appendChild(botDiv);
+  });
+}
+
+function startBot(bot){
+  if(!bot.ativo) return;
+  const lucroIncremento=Math.random()*50;
+  bot.lucro+=lucroIncremento;
+  animarRobo();
+  document.getElementById(`lucro-${bot.id}`).innerText=bot.lucro.toFixed(2);
+  salvarLocalStorage(); atualizarSaldo(); atualizarGrafico();
+  setTimeout(()=>startBot(bot),1000);
+}
+
+brydomData.bots.forEach(bot=>{if(bot.ativo) startBot(bot);});
+
+function renderHistorico(){
+  historicoContainer.innerHTML='';
+  brydomData.historico.slice().reverse().forEach(item=>{
+    const div=document.createElement('div');
+    div.classList.add('historico-item');
+    div.innerText=`[${item.tipo}] R$ ${item.valor.toFixed(2)} - ${item.data}`;
+    historicoContainer.appendChild(div);
+  });
+}
+
+// Depósito
+document.getElementById('addDeposito').addEventListener('click',()=>{
+  const valor=parseFloat(document.getElementById('valorDeposito').value);
+  if(!isNaN(valor)&&valor>0){
+    brydomData.saldo+=valor;
+    brydomData.historico.push({tipo:'Depósito',valor,data:new Date().toLocaleString()});
+    document.getElementById('valorDeposito').value='';
+    salvarLocalStorage(); atualizarSaldo(); renderHistorico();
+  }
+});
+
+// Saque
+document.getElementById('addSaque').addEventListener('click',()=>{
+  const valor=parseFloat(document.getElementById('valorSaque').value);
+  let total=brydomData.saldo+brydomData.bots.reduce((s,b)=>s+b.lucro,0);
+  if(!isNaN(valor)&&valor>0&&total>=valor){
+    brydomData.saldo-=valor;
+    brydomData.historico.push({tipo:'Saque',valor,data:new Date().toLocaleString()});
+    document.getElementById('valorSaque').value='';
+    salvarLocalStorage(); atualizarSaldo(); renderHistorico();
+  } else {alert("Saldo insuficiente!");}
+});
+
+// Aumentar meta
+document.getElementById('aumentarMeta').addEventListener('click',()=>{
+  brydomData.metaDiaria+=50;
+  metaDiaria.innerText=brydomData.metaDiaria.toFixed(2);
+  salvarLocalStorage(); atualizarSaldo();
+});
+
+metaDiaria.innerText=brydomData.metaDiaria.toFixed(2);
+atualizarSaldo(); renderBots(); renderHistorico();
+
+// Chart.js
+const ctx=document.getElementById('lucroChart').getContext('2d');
+const lucroChart=new Chart(ctx,{
+  type:'bar',
+  data:{
+    labels:brydomData.bots.map(b=>b.nome),
+    datasets:[{label:'Lucro dos Bots',data:brydomData.bots.map(b=>b.lucro),backgroundColor:'#FFD700'}]
+  },
+  options:{
+    responsive:true,
+    scales:{y:{beginAtZero:true,ticks:{color:'#FFD700'}},x:{ticks:{color:'#FFD700'}}},
+    plugins:{legend:{labels:{color:'#FFD700'}}}
+  }
+});
+function atualizarGrafico(){lucroChart.data.datasets[0].data=brydomData.bots.map(b=>b.lucro);lucroChart.update();}
+</script>
+</body>
+</html>

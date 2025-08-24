@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brydom Bank - Cadastro</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #000 url('circuito.png') no-repeat center center fixed;
+    background-size: cover;
+    color: #FFD700;
+    margin: 0;
+    padding: 0;
+  }
+  .container { max-width: 400px; margin: 50px auto; padding: 20px; background: rgba(0,0,0,0.8); border: 2px solid #FFD700; border-radius: 15px; }
+  h1 { text-align: center; margin-bottom: 20px; }
+  input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #FFD700; background: #000; color: #FFD700; }
+  button { width: 100%; padding: 10px; margin-top: 10px; background: #FFD700; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+  p { text-align: center; margin-top: 15px; }
+  .success { color: #32CD32; font-weight: bold; }
+  .error { color: #FF4500; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Cadastro Brydom Bank</h1>
+  <input type="text" id="nome" placeholder="Nome Completo" required>
+  <input type="email" id="email" placeholder="Email" required>
+  <input type="password" id="senha" placeholder="Senha" required>
+  <input type="text" id="cpf" placeholder="CPF" required>
+  <button id="btnCadastrar">Enviar Solicitação</button>
+  <p id="mensagem"></p>
+</div>
+
+<script>
+let solicitacoes = JSON.parse(localStorage.getItem('solicitacoes')) || [];
+
+document.getElementById('btnCadastrar').addEventListener('click',()=>{
+  const nome=document.getElementById('nome').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const senha=document.getElementById('senha').value.trim();
+  const cpf=document.getElementById('cpf').value.trim();
+  const msg=document.getElementById('mensagem');
+
+  // Validação simples
+  if(!nome || !email || !senha || !cpf){
+    msg.innerText="Preencha todos os campos!";
+    msg.className="error";
+    return;
+  }
+
+  // Verificar se email ou CPF já existe nas solicitações
+  let existe = solicitacoes.some(s=>s.email===email || s.cpf===cpf);
+  if(existe){
+    msg.innerText="Email ou CPF já cadastrado!";
+    msg.className="error";
+    return;
+  }
+
+  // Adicionar solicitação
+  solicitacoes.push({
+    nome, email, senha, cpf, status: "pendente", data:new Date().toLocaleString()
+  });
+  localStorage.setItem('solicitacoes', JSON.stringify(solicitacoes));
+
+  msg.innerText="Solicitação enviada! Aguarde aprovação do mestre.";
+  msg.className="success";
+
+  // Limpar campos
+  document.getElementById('nome').value='';
+  document.getElementById('email').value='';
+  document.getElementById('senha').value='';
+  document.getElementById('cpf').value='';
+});
+</script>
+</body>
+</html>

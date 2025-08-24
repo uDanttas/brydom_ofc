@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Mestre - The Golden Bank</title>
+<link rel="stylesheet" href="css/clientes.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial, sans-serif; background: #000 url('circuito.png') no-repeat center center fixed; background-size: cover; color: #FFD700; margin:0; padding:0;}
+header{padding:20px;text-align:center;border-bottom:2px solid #FFD700;}
+main{padding:20px; max-width:1200px; margin:auto;}
+button{padding:5px 10px;margin:5px;border:none;border-radius:5px;background:#FFD700;cursor:pointer;font-weight:bold;}
+.card{background: rgba(0,0,0,0.7); border:2px solid #FFD700; border-radius:10px; padding:15px; margin-bottom:10px;}
+.status.ativo{color:#32CD32;font-weight:bold;}
+.status.inativo{color:#FF4500;font-weight:bold;}
+.table-clientes{width:100%;border-collapse:collapse;margin-bottom:20px;}
+.table-clientes th, .table-clientes td{border:1px solid #FFD700;padding:8px;text-align:center;}
+.bot-container{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;}
+.bot-card{background:rgba(0,0,0,0.7);border:2px solid #FFD700;border-radius:10px;padding:10px;width:150px;text-align:center;}
+</style>
+</head>
+<body>
+<header>
+<h1>Painel do Mestre - The Golden Bank</h1>
+</header>
+<main>
+
+<h2>Lucro Extra Recebido dos Clientes: R$ <span id="lucro-extra">0.00</span></h2>
+
+<section class="card">
+<h2>Solicitações de Cadastro</h2>
+<table class="table-clientes" id="tabela-solicitacoes">
+<thead><tr><th>Nome</th><th>Email</th><th>CPF</th><th>Status</th><th>Ações</th></tr></thead>
+<tbody></tbody>
+</table>
+</section>
+
+<section class="card">
+<h2>Clientes Ativos</h2>
+<table class="table-clientes" id="tabela-clientes">
+<thead><tr><th>Nome</th><th>Email</th><th>Saldo</th><th>Lucro</th><th>Bots</th><th>Ações</th></tr></thead>
+<tbody></tbody>
+</table>
+</section>
+
+<section class="card">
+<h2>Gráfico de Lucro - Mestre vs Clientes</h2>
+<canvas id="graficoMestre" width="400" height="200"></canvas>
+</section>
+
+<section class="card">
+<h2>Bots dos Clientes</h2>
+<div id="bots-cliente-container"></div>
+</section>
+
+<script>
+// ==== Dados simulados ====
+let solicitacoes = JSON.parse(localStorage.getItem('solicitacoes')) || [];
+let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+const botTipos = ['btcBot','ethBot','solBot','roletaBot'];
+
+// ==== Aprovar/Rejeitar Cadastro ====
+function renderSolicitacoes(){
+  const tbody = document.getElementById('tabela-solicitacoes').querySelector('tbody');
+  tbody.innerHTML='';
+  solicitacoes.forEach((s,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td>${s.nome}</td>
+      <td>${s.email}</td>
+      <td>${s.cpf}</td>
+      <td>${s.status}</td>
+      <td>
+        <button onclick="aprovar(${i})">Aprovar</button>
+        <button onclick="rejeitar(${i})">Rejeitar</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+function aprovar(index){
+  solicitacoes[index].status='aprovado';
+  clientes.push({nome:solicitacoes[index].nome,email:solicitacoes[index].email,cpf:solicitacoes[index].cpf,saldo:0,lucro:0,bots:{btcBot:0,ethBot:0,solBot:0,roletaBot:0}});
+  salvarLocal();
+  renderSolicitacoes();
+  renderClientes();
+}
+function rejeitar(index){
+  solicitacoes[index].status='rejeitado';
+  salvarLocal();
+  renderSolicitacoes();
+}
+function salvarLocal(){
+  localStorage.setItem('solicitacoes',JSON.stringify(solicitacoes));
+  localStorage.setItem('clientes',JSON.stringify(clientes));
+}
+
+// ==== Clientes Ativos ====
+function renderClientes(){
+  const tbody = document.getElementById('tabela-clientes').querySelector('tbody');
+  tbody.innerHTML='';
+  clientes.forEach((c,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${c.nome}</td>
+      <td>${c.email}</td>
+      <td>R$ ${c.saldo.toFixed(2)}</td>
+      <td>R$ ${c.lucro.toFixed(2)}</td>
+      <td>${Object.keys(c.bots).length}</td>
+      <td>
+        <button onclick="alterarLucro(${i})">Alterar Lucro</button>
+        <button onclick="alterarBots(${i})">Alterar Bots</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ==== Alterar lucro/bots ====
+function alterarLucro(index){
+  let novo = parseFloat(prompt("Novo lucro diário do cliente:",clientes[index].lucro));
+  if(!isNaN(novo)) clientes[index].lucro = novo;
+  salvarLocal();
+  renderClientes();
+}
+function alterarBots(index){
+  let qtde = parseInt(prompt("Quantidade de bots:",Object.keys(clientes[index].bots).length));
+  if(!isNaN(qtde)){
+    let novosBots = {};
+    botTipos.slice(0,qtde).forEach(b=>novosBots[b]=parseFloat(localStorage.getItem(b+'_lucro')||0));
+    clientes[index].bots = novosBots;
+  }
+  salvarLocal();
+  renderClientes();
+}
+
+// ==== Lucro Extra do Mestre ====
+function atualizarLucroExtra(){
+  let total = clientes.reduce((acc,c)=>{
+    let lucroBots = Object.values(c.bots).reduce((s,v)=>s+v,0);
+    return acc + lucroBots*0.1;
+  },0);
+  document.getElementById('lucro-extra').textContent = total.toFixed(2);
+  localStorage.setItem('lucroExtraMestre',total.toFixed(2));
+}
+
+// ==== Gráfico com Chart.js ====
+const ctx = document.getElementById('graficoMestre').getContext('2d');
+const grafico = new Chart(ctx,{
+  type:'line',
+  data:{labels:[],datasets:[
+    {label:'Lucro Clientes',data:[],borderColor:'#32CD32',fill:false},
+    {label:'Lucro Mestre',data:[],borderColor:'#FFD700',fill:false}
+  ]},
+  options:{scales:{y:{beginAtZero:true,ticks:{color:'#FFD700'}},x:{ticks:{color:'#FFD700'}}},plugins:{legend:{labels:{color:'#FFD700'}}}}
+});
+function atualizarGrafico(){
+  grafico.data.labels = clientes.map(c=>c.nome);
+  grafico.data.datasets[0].data = clientes.map(c=>Object.values(c.bots).reduce((s,v)=>s+v,0));
+  grafico.data.datasets[1].data = clientes.map(c=>Object.values(c.bots).reduce((s,v)=>s+v*0.1));
+  grafico.update();
+}
+
+// ==== Render Bots animados por cliente ====
+function renderBotsClientes(){
+  const container = document.getElementById('bots-cliente-container');
+  container.innerHTML='';
+  clientes.forEach((c,index)=>{
+    const divCliente = document.createElement('div');
+    divCliente.classList.add('card');
+    divCliente.innerHTML = `<h3>${c.nome}</h3><div class="bot-container" id="cliente-${index}-bots"></div>`;
+    container.appendChild(divCliente);
+
+    const botContainer = divCliente.querySelector(`#cliente-${index}-bots`);
+    Object.keys(c.bots).forEach(botId=>{
+      const botDiv = document.createElement('div');
+      botDiv.classList.add('bot-card');
+      botDiv.innerHTML = `<h4>${botId}</h4>
+        <p>Lucro: R$ <span id="cliente-${index}-${botId}">${c.bots[botId].toFixed(2)}</span></p>
+      `;
+      botContainer.appendChild(botDiv);
+
+      // Simular lucro vivo
+      function animarBot(){
+        c.bots[botId] += Math.random()*10;
+        document.getElementById(`cliente-${index}-${botId}`).textContent = c.bots[botId].toFixed(2);
+        atualizarLucroExtra();
+        atualizarGrafico();
+        setTimeout(animarBot,1000);
+      }
+      animarBot();
+    });
+  });
+}
+
+// ==== Atualização contínua ====
+function atualizarTudo(){
+  renderSolicitacoes();
+  renderClientes();
+  atualizarLucroExtra();
+  atualizarGrafico();
+  renderBotsClientes();
+}
+
+document.addEventListener('DOMContentLoaded',atualizarTudo);
+</script>
+</body>
+</html>

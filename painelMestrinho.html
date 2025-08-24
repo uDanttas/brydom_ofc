@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Mestrinho - The Golden Bank</title>
+<link rel="stylesheet" href="css/clientes.css">
+<style>
+  main{padding:20px;}
+  .info{background:#1c1c1c;border:2px solid #f0c851;padding:10px;margin:10px 0;border-radius:10px;}
+</style>
+</head>
+<body>
+<header><h1>Painel Mestrinho</h1></header>
+<main>
+  <h2>Bots designados</h2>
+  <section id="bots-mestrinho"></section>
+</main>
+<script>
+const bots=['btcBot','ethBot','solBot','roletaBot'];
+const nomes={btcBot:'BTC Bot',ethBot:'ETH Bot',solBot:'SOL Bot',roletaBot:'Roleta Bot'};
+function atualizarMestrinho(){
+  const container=document.getElementById('bots-mestrinho');
+  container.innerHTML='';
+  bots.forEach(bot=>{
+    let ativo=localStorage.getItem(`${bot}_ativo`)==='true';
+    let lucro=parseFloat(localStorage.getItem(`${bot}_lucro`)||0);
+    const div=document.createElement('div');
+    div.classList.add('info');
+    div.innerHTML=`${nomes[bot]} - Status: ${ativo?'Ativo':'Inativo'} - Lucro Cliente: R$ ${lucro.toFixed(2)}`;
+    container.appendChild(div);
+  });
+}
+setInterval(atualizarMestrinho,5000);
+document.addEventListener('DOMContentLoaded',atualizarMestrinho);
+</script>
+</body>
+</html>
